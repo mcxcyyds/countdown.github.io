@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跨年倒计时</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    <a class="navbar_button">
+    </a>
+    <!-- 设置页面 -->
+    <div class="settings_page" id="settings_page">
+        <div class="settings_item_close">
+            <div>
+                设置
+            </div>
+            <div>
+                ❌
+            </div>
+        </div>
+        <div class="settings_item">
+            <div>
+                倒计时目标时间：
+            </div>
+            <input class="frosted_glass_effect" type="datetime-local" id="countdown_time" name="countdown_time"
+                value="2026-01-01T00:00">
+        </div>
+        <div class="settings_item">
+            <div>
+                文本颜色：
+            </div>
+            <input class="frosted_glass_effect" type="color" id="text_color" name="text_color" value="#fecc11">
+        </div>
+        <div class="settings_item">
+            <div>
+                背景颜色：
+            </div>
+            <input class="frosted_glass_effect" type="color" id="bg_color" name="bg_color" value="#f5391c">
+        </div>
+        <div class="settings_item">
+            <div>
+                主题：
+            </div>
+            <select id="theme" name="theme" class="frosted_glass_effect">
+                <option value="default">新年特色</option>
+                <option value="light">浅色</option>
+                <option value="dark">深色</option>
+                <option value="grid">网格</option>
+            </select>
+        </div>
+        <div class="settings_item">
+            <div>
+                字体：
+            </div>
+            <select id="font" name="font" class="frosted_glass_effect">
+                <option value="default">默认</option>
+                <option value="YFFYT">云峰飞云体</option>
+            </select>
+        </div>
+        <div class="settings_item_buttons">
+            <button id="save_settings" class="frosted_glass_effect">
+                保存
+            </button>
+            <button id="reset_settings" class="frosted_glass_effect">
+                还原设置
+            </button>
+        </div>
+    </div>
+    <!-- 弹窗提示 -->
+    <div class="settings_page" id="tip_page">
+        <div class="settings_item_close">
+            <div>
+                提示
+            </div>
+            <div>
+                ❌
+            </div>
+        </div>
+        <div class="settings_item">
+            点击左上角空白处即可打开设置面板
+        </div>
+        <form>
+            <input type="checkbox" id="dont_show_tip" name="dont_show_tip" value="true" class="">
+            <label for="dont_show_tip">下次进入不在显示</label>
+        </form>
+        <div class="settings_item_buttons">
+            <button id="confirm_tip" class="frosted_glass_effect">
+            确定
+            </button>
+        </div>
+    </div>
+    <!-- 时间部分 -->
+    <div class="time_zone">
+        <div id="days">0天</div>
+        <div id="hours">0时</div>
+        <div id="minutes">0分</div>
+        <div id="seconds">0秒</div>
+    </div>
+
+    <!-- 引入js -->
+    <script src="script.js" type="text/javascript"></script>
+    <!-- 字体区 -->
+    <!-- 云峰飞云体 -->
+    <!-- <link rel="stylesheet" href="https://fontsapi.zeoseven.com/446/main/result.css" id="font_yffyt_css"> -->
+</body>
+
+</html>
