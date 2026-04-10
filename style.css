@@ -44,7 +44,66 @@ body {
   justify-content: center;
   align-items: center;
   height: 100vh;
+  user-select:none;
 }
+
+/* 文字大小响应式布局 */
+
+@media (max-width: 600px) {
+  .time_zone {
+    font-size: 9cqw;
+  }
+}
+
+
+@media (max-width: 330px) {
+  .time_zone {
+    font-size: 7cqw;
+  }
+}
+
+@media (max-width: 160px) {
+  .time_zone {
+    font-size: 6cqw;
+  }
+}
+
+.title {
+  position: absolute;
+  top: calc(50% - 0cqw);
+  left: 50%;
+  transform: translate(-50%, -100%);
+  text-align: center;
+  z-index: 5;
+  font-size: 4.5cqw;
+  color: inherit;
+  white-space: nowrap;
+  user-select: none;
+
+}
+
+/* 标题响应式布局 */
+@media (max-width: 600px) {
+  .title {
+    font-size: 3.5cqw;
+    top: calc(50% - 0cqw);
+  }
+}
+
+@media (max-width: 400px) {
+  .title {
+    font-size: 3cqw;
+    top: calc(50% - 0cqw);
+  }
+}
+
+@media (max-width: 300px) {
+  .title {
+    font-size: 2.5cqw;
+    top: calc(50% - 0cqw);
+  }
+}
+
 .navbar_button {
   display: flex;
   width: 50px;
@@ -55,8 +114,9 @@ body {
   z-index: 10; /* 确保在其他元素之上 */
 }
 .settings_page{
-    width: 50cqw;
-    height: 35cqw;
+    /* width: 50cqw;
+    height: 35cqw; */
+    border-radius: 20px;
     position: absolute;
     z-index: 10;
     backdrop-filter: blur(10px);
@@ -70,12 +130,16 @@ body {
     display: flex;
     margin: 10px 10px;
 }
+.settings_item > div:first-child {
+    white-space: nowrap;
+}
 .settings_item_close{
     display: flex;
     justify-content: space-between;
     margin: 10px 10px;
 }
 .frosted_glass_effect{
+    height: 30px;
     background-color: #00000000;
     backdrop-filter: blur(10px);
     box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);

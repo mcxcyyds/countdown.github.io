@@ -13,7 +13,7 @@
     <a class="navbar_button">
     </a>
     <!-- 设置页面 -->
-    <div class="settings_page" id="settings_page">
+    <div class="settings_page" id="settings_page" >
         <div class="settings_item_close">
             <div>
                 设置
@@ -27,7 +27,7 @@
                 倒计时目标时间：
             </div>
             <input class="frosted_glass_effect" type="datetime-local" id="countdown_time" name="countdown_time"
-                value="2026-01-01T00:00">
+                value="2027-01-01T00:00">
         </div>
         <div class="settings_item">
             <div>
@@ -59,8 +59,58 @@
             <select id="font" name="font" class="frosted_glass_effect">
                 <option value="default">默认</option>
                 <option value="YFFYT">云峰飞云体</option>
+                <option value="custom">自定义字体</option>
+                
             </select>
         </div>
+
+        <div class="settings_item">
+            <div>
+                标题文字：
+            </div>
+            <input type="text" id="title_text" name="title_text" class="frosted_glass_effect" value="距离2027年1月1日还有" placeholder="输入标题文字">
+        </div>
+
+        <div class="settings_item">
+            <div>
+                标题大小：
+            </div>
+            <input type="range" id="title_size" name="title_size" class="frosted_glass_effect" min="2" max="15" value="4.5" step="0.1">
+            <span id="title_size_value" style="margin-left: 10px;">4.5cqw</span>
+        </div>
+
+        <div class="settings_item">
+            <div>
+                标题距离：
+            </div>
+            <input type="range" id="title_distance" name="title_distance" class="frosted_glass_effect" min="0" max="10" value="0" step="0.1">
+            <span id="title_distance_value" style="margin-left: 10px;">0cqw</span>
+        </div>
+
+        <div class="settings_item">
+            <div>
+                用户交流群：
+            </div>
+        <a  target="_blank" href="https://qm.qq.com/cgi-bin/qm/qr?k=jG79H3nQDqAXKF0hC-Eh30O10q14PMEg&jump_from=webapi&authKey=g3Jz9BPhOWPu2rUT1arxb/I9aEJ2IoZbdffmvU2a3/HMZ/wtx41eDrTFtiuzpleu"><img border="0" src="//pub.idqqimg.com/wpa/images/group.png" alt="倒计时-用户交流群" title="倒计时-用户交流群"></a>
+
+        </div>
+
+        <div class="settings_item" id="custom_font_section" style="display: none;">
+            <div>
+                上传字体文件：
+            </div>
+            <input type="file" id="font_file" name="font_file" class="frosted_glass_effect" accept=".ttf,.otf,.woff,.woff2">
+        </div>
+        <div class="settings_item" id="font_preview_section" style="display: none;">
+            <div>
+                字体预览：
+            </div>
+            <div id="font_preview" style="font-size: 18px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-top: 5px;">
+                字体预览文字 ABC abc 123
+            </div>
+        </div>
+
+
         <div class="settings_item_buttons">
             <button id="save_settings" class="frosted_glass_effect">
                 保存
@@ -82,6 +132,8 @@
         </div>
         <div class="settings_item">
             点击左上角空白处即可打开设置面板
+            <br>
+            双击倒计时区域进入/退出全屏
         </div>
         <form>
             <input type="checkbox" id="dont_show_tip" name="dont_show_tip" value="true" class="">
@@ -93,6 +145,15 @@
             </button>
         </div>
     </div>
+
+
+    <!-- 标题部分 -->
+    <div class="title">
+        <h1>距离2027年1月1日还有</h1>
+    </div>
+
+
+
     <!-- 时间部分 -->
     <div class="time_zone">
         <div id="days">0天</div>

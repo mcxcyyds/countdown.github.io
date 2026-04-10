@@ -9,6 +9,11 @@ const countdownTimeInput = document.getElementById('countdown_time');
 const saveSettingsBtn = document.getElementById('save_settings');
 const resetSettingsBtn = document.getElementById('reset_settings');
 const fontSelect = document.getElementById('font');
+const titleTextInput = document.getElementById('title_text');
+const titleSizeInput = document.getElementById('title_size');
+const titleSizeValue = document.getElementById('title_size_value');
+const titleDistanceInput = document.getElementById('title_distance');
+const titleDistanceValue = document.getElementById('title_distance_value');
 
 // 弹窗提示相关元素
 const tipPage = document.getElementById('tip_page');
@@ -61,6 +66,17 @@ function saveSettings() {
     setCookie('theme', themeSelect.value, 365);
     setCookie('font', fontSelect.value, 365);
     
+    // 保存标题设置
+    if (titleTextInput) {
+        setCookie('title_text', titleTextInput.value, 365);
+    }
+    if (titleSizeInput) {
+        setCookie('title_size', titleSizeInput.value, 365);
+    }
+    if (titleDistanceInput) {
+        setCookie('title_distance', titleDistanceInput.value, 365);
+    }
+    
     // 显示保存成功提示
     const originalText = saveSettingsBtn.textContent;
     saveSettingsBtn.textContent = '已保存！';
@@ -76,15 +92,103 @@ function loadSettings() {
     const savedTextColor = getCookie('text_color');
     const savedTheme = getCookie('theme');
     const savedFont = getCookie('font');
+    const savedTitleText = getCookie('title_text');
+    const savedTitleSize = getCookie('title_size');
+    const savedTitleDistance = getCookie('title_distance');
+    const savedCustomFontName = localStorage.getItem('custom_font_name');
+    const savedCustomFontData = localStorage.getItem('custom_font_data');
     
     // 首先加载倒计时时间
     if (savedCountdownTime) {
         countdownTimeInput.value = savedCountdownTime;
     }
     
+    // 加载标题设置
+    if (savedTitleText && titleTextInput) {
+        titleTextInput.value = savedTitleText;
+        const titleElement = document.querySelector('.title h1');
+        if (titleElement) {
+            titleElement.textContent = savedTitleText;
+        }
+    } else if (titleTextInput) {
+        // 第一次进入，使用HTML默认值
+        const titleElement = document.querySelector('.title h1');
+        if (titleElement) {
+            titleTextInput.value = titleElement.textContent;
+        }
+    }
+    
+    if (savedTitleSize && titleSizeInput && titleSizeValue) {
+        titleSizeInput.value = savedTitleSize;
+        titleSizeValue.textContent = savedTitleSize + 'cqw';
+        const titleElement = document.querySelector('.title h1');
+        if (titleElement) {
+            titleElement.style.fontSize = savedTitleSize + 'cqw';
+        }
+    } else if (titleSizeInput && titleSizeValue) {
+        // 第一次进入，使用HTML默认值
+        titleSizeInput.value = '4.5';
+        titleSizeValue.textContent = '4.5cqw';
+        // 不需要设置样式，因为已经在DOMContentLoaded中设置了
+    }
+    
+    if (savedTitleDistance && titleDistanceInput && titleDistanceValue) {
+        titleDistanceInput.value = savedTitleDistance;
+        titleDistanceValue.textContent = savedTitleDistance + 'cqw';
+        const titleContainer = document.querySelector('.title');
+        if (titleContainer) {
+            titleContainer.style.top = `calc(50% - ${savedTitleDistance}cqw)`;
+        }
+    } else if (titleDistanceInput && titleDistanceValue) {
+        // 第一次进入，使用HTML默认值
+        titleDistanceInput.value = '0';
+        titleDistanceValue.textContent = '0cqw';
+        // 不需要设置样式，因为已经在DOMContentLoaded中设置了
+    }
+    
     // 加载字体设置
     if (savedFont) {
         fontSelect.value = savedFont;
+        
+        // 如果是自定义字体且有保存的字体数据，则加载自定义字体
+        if (savedFont === 'custom' && savedCustomFontName && savedCustomFontData) {
+            console.log('加载自定义字体:', savedCustomFontName);
+            console.log('字体数据长度:', savedCustomFontData.length);
+            
+            try {
+                const fontStyle = document.createElement('style');
+                fontStyle.id = 'custom_font_style';
+                fontStyle.textContent = `
+                    @font-face {
+                        font-family: '${savedCustomFontName}';
+                        src: url(${savedCustomFontData});
+                    }
+                `;
+                document.head.appendChild(fontStyle);
+                
+                // 等待字体加载完成
+                const font = new FontFace(savedCustomFontName, `url(${savedCustomFontData})`);
+                font.load().then(function(loadedFont) {
+                    document.fonts.add(loadedFont);
+                    document.body.style.fontFamily = `'${savedCustomFontName}', sans-serif`;
+                    console.log('自定义字体加载成功');
+                }).catch(function(error) {
+                    console.error('字体加载失败:', error);
+                    document.body.style.fontFamily = '';
+                });
+                
+                // 显示自定义字体上传区域
+                const customFontSection = document.getElementById('custom_font_section');
+                const fontPreviewSection = document.getElementById('font_preview_section');
+                if (customFontSection && fontPreviewSection) {
+                    customFontSection.style.display = 'flex';
+                    fontPreviewSection.style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('加载自定义字体时出错:', error);
+            }
+        }
+        
         // 触发字体改变事件以应用字体
         const fontEvent = new Event('change');
         fontSelect.dispatchEvent(fontEvent);
@@ -123,13 +227,42 @@ function resetSettings() {
     deleteCookie('text_color');
     deleteCookie('theme');
     deleteCookie('font');
+    deleteCookie('title_text');
+    deleteCookie('title_size');
+    deleteCookie('title_distance');
+    
+    // 删除LocalStorage中的字体数据
+    localStorage.removeItem('custom_font_name');
+    localStorage.removeItem('custom_font_data');
     
     // 重置到默认值
-    countdownTimeInput.value = '2026-01-01T00:00';
+    countdownTimeInput.value = '2027-01-01T00:00';
     bgColorInput.value = '#f5391c';
     textColorInput.value = '#fecc11';
     themeSelect.value = 'default';
     fontSelect.value = 'default';
+    
+    // 重置标题设置
+    if (titleTextInput) {
+        titleTextInput.value = '距离2027年1月1日还有';
+    }
+    if (titleSizeInput && titleSizeValue) {
+        titleSizeInput.value = '4.5';
+        titleSizeValue.textContent = '4.5cqw';
+    }
+    if (titleDistanceInput && titleDistanceValue) {
+        titleDistanceInput.value = '0';
+        titleDistanceValue.textContent = '0cqw';
+    }
+    
+    // 重置标题显示
+    const titleElement = document.querySelector('.title h1');
+    const titleContainer = document.querySelector('.title');
+    if (titleElement && titleContainer) {
+        titleElement.textContent = '距离2027年1月1日还有';
+        titleElement.style.fontSize = '4.5cqw';
+        titleContainer.style.top = 'calc(50% - 0cqw)';
+    }
     
     // 重置字体
     const existingFontLink = document.getElementById('dynamic_font_css');
@@ -229,6 +362,17 @@ countdownTimeInput.addEventListener('change', function() {
 // 字体改变事件
 fontSelect.addEventListener('change', function() {
     const fontValue = this.value;
+    const customFontSection = document.getElementById('custom_font_section');
+    const fontPreviewSection = document.getElementById('font_preview_section');
+    
+    // 显示/隐藏自定义字体上传区域
+    if (fontValue === 'custom') {
+        customFontSection.style.display = 'flex';
+        fontPreviewSection.style.display = 'flex';
+    } else {
+        customFontSection.style.display = 'none';
+        fontPreviewSection.style.display = 'none';
+    }
     
     // 移除已存在的字体CSS
     const existingFontLink = document.getElementById('dynamic_font_css');
@@ -236,8 +380,19 @@ fontSelect.addEventListener('change', function() {
         existingFontLink.remove();
     }
     
-    // 如果选择的不是默认字体，则动态加载对应的CSS
-    if (fontValue !== 'default') {
+    // 移除自定义字体样式
+    const existingCustomFont = document.getElementById('custom_font_style');
+    if (existingCustomFont) {
+        existingCustomFont.remove();
+    }
+    
+    // 应用字体
+    if (fontValue === 'default') {
+        // 恢复默认字体
+        document.body.style.fontFamily = '';
+        document.getElementById('font_preview').style.fontFamily = '';
+    } else if (fontValue === 'YFFYT') {
+        // 加载云峰飞云体
         const fontLink = document.createElement('link');
         fontLink.rel = 'stylesheet';
         fontLink.href = `https://fontsapi.zeoseven.com/446/main/result.css`;
@@ -246,11 +401,119 @@ fontSelect.addEventListener('change', function() {
         
         // 应用字体到页面元素
         document.body.style.fontFamily = 'YFFYT, sans-serif';
-    } else {
-        // 恢复默认字体
+        document.getElementById('font_preview').style.fontFamily = 'YFFYT, sans-serif';
+    } else if (fontValue === 'custom') {
+        // 自定义字体，等待用户上传
         document.body.style.fontFamily = '';
+        document.getElementById('font_preview').style.fontFamily = '';
     }
 });
+
+// 标题文字改变事件
+if (titleTextInput) {
+    titleTextInput.addEventListener('input', function() {
+        const titleElement = document.querySelector('.title h1');
+        if (titleElement) {
+            titleElement.textContent = this.value || '距离2027年1月1日还有';
+        }
+    });
+}
+
+// 标题大小改变事件
+if (titleSizeInput && titleSizeValue) {
+    titleSizeInput.addEventListener('input', function() {
+        const titleElement = document.querySelector('.title h1');
+        if (titleElement) {
+            const size = this.value;
+            titleElement.style.fontSize = size + 'cqw';
+            titleSizeValue.textContent = size + 'cqw';
+        }
+    });
+}
+
+// 标题距离改变事件
+if (titleDistanceInput && titleDistanceValue) {
+    titleDistanceInput.addEventListener('input', function() {
+        const titleContainer = document.querySelector('.title');
+        if (titleContainer) {
+            const distance = this.value;
+            titleContainer.style.top = `calc(50% - ${distance}cqw)`;
+            titleDistanceValue.textContent = distance + 'cqw';
+        }
+    });
+}
+
+// 字体文件上传事件
+const fontFileInput = document.getElementById('font_file');
+if (fontFileInput) {
+    fontFileInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fontData = e.target.result;
+                const fontName = file.name.replace(/\.[^/.]+$/, ""); // 移除文件扩展名
+                
+                // 创建字体样式
+                const fontStyle = document.createElement('style');
+                fontStyle.id = 'custom_font_style';
+                fontStyle.textContent = `
+                    @font-face {
+                        font-family: '${fontName}';
+                        src: url(${fontData});
+                    }
+                `;
+                
+                // 移除已存在的自定义字体样式
+                const existingCustomFont = document.getElementById('custom_font_style');
+                if (existingCustomFont) {
+                    existingCustomFont.remove();
+                }
+                
+                document.head.appendChild(fontStyle);
+                
+                // 应用字体到页面和预览
+                document.body.style.fontFamily = `'${fontName}', sans-serif`;
+                document.getElementById('font_preview').style.fontFamily = `'${fontName}', sans-serif`;
+                
+                // 设置字体选择器为自定义字体
+                fontSelect.value = 'custom';
+                
+                // 显示自定义字体上传区域
+                const customFontSection = document.getElementById('custom_font_section');
+                const fontPreviewSection = document.getElementById('font_preview_section');
+                if (customFontSection && fontPreviewSection) {
+                    customFontSection.style.display = 'flex';
+                    fontPreviewSection.style.display = 'flex';
+                }
+                
+                // 检查文件大小，小于100KB才保存到LocalStorage
+                if (file.size <= 100 * 1024) {
+                    // 保存字体设置到LocalStorage
+                    localStorage.setItem('custom_font_name', fontName);
+                    localStorage.setItem('custom_font_data', fontData);
+                    setCookie('font', 'custom', 365);
+                    console.log('字体保存成功，数据长度:', fontData.length);
+                } else {
+                    // 大于100KB的文件不保存，只设置当前会话
+                    setCookie('font', 'custom', 0.1); // 设置短期Cookie（约2.4小时）
+                    console.log('字体文件过大（' + (file.size / 1024).toFixed(1) + 'KB），仅当前会话有效，刷新后需要重新上传');
+                    
+                    // 显示提示信息
+                    const fontPreview = document.getElementById('font_preview');
+                    if (fontPreview) {
+                        const originalText = fontPreview.textContent;
+                        fontPreview.textContent = originalText + '（字体文件过大，刷新后需要重新上传）';
+                        setTimeout(() => {
+                            fontPreview.textContent = originalText;
+                        }, 5000);
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
 
 // 保存按钮点击事件
 saveSettingsBtn.addEventListener('click', saveSettings);
@@ -368,6 +631,23 @@ function updateCountdown() {
 // 每秒更新一次倒计时
 setInterval(updateCountdown, 1000);
 
+// 页面加载时立即应用标题默认设置（避免闪烁）
+function applyTitleDefaults() {
+    const titleElement = document.querySelector('.title h1');
+    const titleContainer = document.querySelector('.title');
+    
+    if (titleElement && titleContainer) {
+        // 立即应用默认样式，避免闪烁
+        titleElement.style.fontSize = '4.5cqw';
+        titleContainer.style.top = 'calc(50% - 0cqw)';
+    }
+}
+
+// 在DOM内容加载完成后立即应用默认设置
+document.addEventListener('DOMContentLoaded', function() {
+    applyTitleDefaults();
+});
+
 // 页面加载时初始化
 window.addEventListener('load', function() {
     // 加载保存的设置
@@ -376,4 +656,40 @@ window.addEventListener('load', function() {
     updateCountdown();
     // 显示弹窗提示
     showTip();
+    
+    // 双击倒计时区域进入/退出全屏
+    setTimeout(function() {
+        const timeZoneElement = document.querySelector('.time_zone');
+        if (timeZoneElement) {
+            timeZoneElement.addEventListener('dblclick', function() {
+                console.log('双击事件触发');
+                if (!document.fullscreenElement) {
+                    // 进入全屏
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(err => {
+                            console.log('全屏请求失败:', err);
+                        });
+                    } else if (document.documentElement.webkitRequestFullscreen) {
+                        document.documentElement.webkitRequestFullscreen();
+                    } else if (document.documentElement.msRequestFullscreen) {
+                        document.documentElement.msRequestFullscreen();
+                    }
+                } else {
+                    // 退出全屏
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.msExitFullscreen) {
+                        document.msExitFullscreen();
+                    }
+                }
+            });
+            
+            // 添加点击事件测试
+            timeZoneElement.addEventListener('click', function() {
+                console.log('点击事件触发');
+            });
+        }
+    }, 100);
 });
